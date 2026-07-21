@@ -1,0 +1,29 @@
+/* App layout & core shell utilities */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  padding-top: 80px;
+  padding-bottom: 60px;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding-top: 52px;
+    padding-bottom: 68px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
