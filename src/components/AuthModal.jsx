@@ -18,6 +18,29 @@ export default function AuthModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
+  const formatAuthError = (err) => {
+    const code = (err?.code || err?.message || '').toLowerCase();
+    if (code.includes('unauthorized-domain') || code.includes('unauthorized domain')) {
+      return `⚠️ Domain Not Authorized: Add ${window.location.hostname} to Firebase Console -> Authentication -> Settings -> Authorized Domains.`;
+    }
+    if (code.includes('operation-not-allowed')) {
+      return `⚠️ Provider Disabled: Enable Email/Password or Google in Firebase Console -> Authentication -> Sign-in Method.`;
+    }
+    if (code.includes('api-key') || code.includes('invalid-api-key')) {
+      return `⚠️ Invalid API Key: Check VITE_FIREBASE_API_KEY in Vercel Environment Variables.`;
+    }
+    if (code.includes('popup-closed-by-user')) {
+      return `Google sign-in popup was closed. Please try again.`;
+    }
+    if (code.includes('email-already-in-use')) {
+      return `Account already exists for this email. Try logging in instead.`;
+    }
+    if (code.includes('wrong-password') || code.includes('user-not-found') || code.includes('invalid-credential')) {
+      return `Invalid email address or password. Please check your credentials.`;
+    }
+    return err.message || 'Authentication failed. Check your network or credentials.';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -42,7 +65,7 @@ export default function AuthModal({ isOpen, onClose }) {
         setSuccessMsg(`✉️ Password reset coordinates sent to ${email}`);
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed. Check your network or credentials.');
+      setError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -55,7 +78,7 @@ export default function AuthModal({ isOpen, onClose }) {
       await loginWithGoogle();
       onClose();
     } catch (err) {
-      setError(err.message || 'Google Authentication Error');
+      setError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
