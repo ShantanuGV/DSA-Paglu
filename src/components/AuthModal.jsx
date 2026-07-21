@@ -20,23 +20,26 @@ export default function AuthModal({ isOpen, onClose }) {
 
   const formatAuthError = (err) => {
     const code = (err?.code || err?.message || '').toLowerCase();
+    if (code.includes('operation-not-allowed')) {
+      return `⚠️ Email/Password Provider Disabled: Enable Email/Password in Firebase Console -> Authentication -> Sign-in method -> Email/Password -> Enable.`;
+    }
     if (code.includes('unauthorized-domain') || code.includes('unauthorized domain')) {
       return `⚠️ Domain Not Authorized: Add ${window.location.hostname} to Firebase Console -> Authentication -> Settings -> Authorized Domains.`;
     }
-    if (code.includes('operation-not-allowed')) {
-      return `⚠️ Provider Disabled: Enable Email/Password or Google in Firebase Console -> Authentication -> Sign-in Method.`;
+    if (code.includes('weak-password')) {
+      return `Password is too weak. Please use at least 6 characters.`;
+    }
+    if (code.includes('invalid-email')) {
+      return `Invalid email address format. Please enter a valid email.`;
+    }
+    if (code.includes('email-already-in-use')) {
+      return `An account with this email address already exists. Try logging in instead.`;
+    }
+    if (code.includes('wrong-password') || code.includes('user-not-found') || code.includes('invalid-credential')) {
+      return `Invalid email address or password. Please verify your credentials.`;
     }
     if (code.includes('api-key') || code.includes('invalid-api-key')) {
       return `⚠️ Invalid API Key: Check VITE_FIREBASE_API_KEY in Vercel Environment Variables.`;
-    }
-    if (code.includes('popup-closed-by-user')) {
-      return `Google sign-in popup was closed. Please try again.`;
-    }
-    if (code.includes('email-already-in-use')) {
-      return `Account already exists for this email. Try logging in instead.`;
-    }
-    if (code.includes('wrong-password') || code.includes('user-not-found') || code.includes('invalid-credential')) {
-      return `Invalid email address or password. Please check your credentials.`;
     }
     return err.message || 'Authentication failed. Check your network or credentials.';
   };
@@ -49,11 +52,21 @@ export default function AuthModal({ isOpen, onClose }) {
 
     try {
       if (activeTab === 'login') {
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters.');
+          setSubmitting(false);
+          return;
+        }
         await login(email, password);
         onClose();
       } else if (activeTab === 'signup') {
         if (!username.trim() || !fullName.trim()) {
           setError('Please provide your Full Name and Username.');
+          setSubmitting(false);
+          return;
+        }
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters long.');
           setSubmitting(false);
           return;
         }
