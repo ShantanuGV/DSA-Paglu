@@ -9,7 +9,10 @@ const ensureAbsoluteUrl = (url) => {
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('//')) {
     return trimmed;
   }
-  return `https://${trimmed}`;
+  if (trimmed.includes('.') || trimmed.includes('/')) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
 };
 
 export default function SettingsPage() {

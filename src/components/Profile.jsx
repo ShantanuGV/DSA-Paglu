@@ -13,7 +13,10 @@ const ensureAbsoluteUrl = (url) => {
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('//')) {
     return trimmed;
   }
-  return `https://${trimmed}`;
+  if (trimmed.includes('.') || trimmed.includes('/')) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
 };
 
 export default function Profile() {
@@ -500,7 +503,7 @@ export default function Profile() {
               <div style={{ marginTop: '8px' }}>
                 <span style={styles.miniLabel}>Or enter Custom Profile Picture Image URL:</span>
                 <input 
-                  type="url" 
+                  type="text" 
                   className="cosmic-input"
                   placeholder="https://example.com/my-profile-pic.jpg"
                   value={formData.avatar}
@@ -528,7 +531,7 @@ export default function Profile() {
               <div style={{ marginTop: '8px' }}>
                 <span style={styles.miniLabel}>Or enter Custom Cover Banner Image URL:</span>
                 <input 
-                  type="url" 
+                  type="text" 
                   className="cosmic-input"
                   placeholder="https://example.com/my-banner.jpg"
                   value={formData.banner}
